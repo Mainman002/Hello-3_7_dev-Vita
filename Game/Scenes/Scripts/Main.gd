@@ -1,10 +1,17 @@
 extends Control
 
+signal transition_time(_time)
+
+var start_time : int = 0
+var load_finished_time : int = 0
+
+onready var loading_tr = $Overlay/Loading_TR
 onready var animation_player = $Overlay/AnimationPlayer
 
 
 func _ready() -> void:
 	SceneManager.connect("_change_scene", self, "change_scene")
+	SceneManager.connect("_fully_visible", self, "fully_visible")
 	animation_player.connect("animation_finished", self, "animation_finished")
 
 #	yield(get_tree(), "idle_frame")
@@ -20,34 +27,31 @@ func _ready() -> void:
 
 
 func change_scene(Scene:String) -> void:
+	loading_tr.visible = true
+	start_time = OS.get_ticks_msec()
 	SceneManager.next_scene = Scene
 	animation_player.play("Fade_Out")
 
 
 func animation_finished(Anim:String) -> void:
 	match Anim:
-		"Fade_In":
-			get_tree().paused = false
-			if SceneManager.next_scene == "Quit":
-				get_tree().quit()
-
 		"Fade_Out":
-			animation_player.play("Fade_In")
-			get_tree().paused = true
+			# 1. MUST clean up the old scene first
 			for child in $Scenes.get_children():
-				child.queue_free()
-			yield(get_tree(), "idle_frame")
+				child.free()
 
-			if SceneManager.next_scene != "Quit":
-				var cached = SceneManager.get_cached_resource(SceneManager.next_scene)
-				if cached:
-					# Instant load for cached items
-					var inst = cached.instance()
-					$Scenes.add_child(inst)
-					animation_player.play("Fade_In")
-				else:
-					# Interactive load for heavy 3D levels
-					yield(_load_scene_interactive(SceneManager.Scenes[SceneManager.next_scene]), "completed")
+			SceneManager.start_interactive_load()
+			var resource = yield(SceneManager.loader, "loading_complete")
+
+			load_finished_time = OS.get_ticks_msec()
+
+			var inst = resource.instance()
+			# Note: Don't set inst.visible = false here if the script
+			# inside the scene already handles its own visibility
+			$Scenes.add_child(inst)
+
+		"Fade_In":
+			_calculate_and_display_time()
 
 
 func _load_scene_interactive(path:String) -> void:
@@ -70,3 +74,19 @@ func _load_scene_interactive(path:String) -> void:
 	var packed = loader.get_resource()
 	var inst = packed.instance()
 	$Scenes.add_child(inst)
+
+
+func _calculate_and_display_time():
+	var end_time = OS.get_ticks_msec()
+
+	var raw_load = (load_finished_time - start_time) / 1000.0
+	var visibility_load = (end_time - load_finished_time) / 1000.0
+	var total_time = (end_time - start_time) / 1000.0
+
+	var display_text = "Raw: %ss | Vis: %ss | Total: %ss" % [raw_load, visibility_load, total_time]
+	emit_signal("transition_time", display_text)
+
+
+func fully_visible() -> void:
+	loading_tr.visible = false
+	animation_player.play("Fade_In")

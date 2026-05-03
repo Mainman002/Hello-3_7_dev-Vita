@@ -1,9 +1,10 @@
-[gd_scene load_steps=9 format=2]
+[gd_scene load_steps=8 format=2]
 
 [ext_resource path="res://Game/Objects/Cameras/Scripts/Gimbal.gd" type="Script" id=1]
 [ext_resource path="res://Engine/Scripts/Loaders/Meshes_Loader.gd" type="Script" id=2]
 [ext_resource path="res://Game/Objects/Bodies/Cube.tscn" type="PackedScene" id=3]
-[ext_resource path="res://Assets/Shaders/Simplified_Material.material" type="Material" id=4]
+[ext_resource path="res://Game/Objects/Bodies/Floor.tscn" type="PackedScene" id=4]
+[ext_resource path="res://Engine/Scripts/Levels/Level_Load_Visibility.gd" type="Script" id=5]
 
 [sub_resource type="ProceduralSky" id=3]
 radiance_size = 0
@@ -13,16 +14,17 @@ texture_size = 0
 background_mode = 2
 background_sky = SubResource( 3 )
 
-[sub_resource type="PlaneMesh" id=1]
-size = Vector2( 16, 16 )
-
-[sub_resource type="BoxShape" id=8]
-extents = Vector3( 300, 0.5, 300 )
-
 [node name="Level_01" type="Spatial"]
+pause_mode = 1
 __meta__ = {
 "_edit_lock_": true
 }
+
+[node name="Modules" type="Node" parent="."]
+
+[node name="Level_Load_Visibility" type="Node" parent="Modules"]
+pause_mode = 2
+script = ExtResource( 5 )
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource( 4 )
@@ -46,19 +48,7 @@ __meta__ = {
 "_edit_lock_": true
 }
 
-[node name="Floor" type="StaticBody" parent="Meshes"]
-__meta__ = {
-"_edit_group_": true,
-"_edit_lock_": true
-}
-
-[node name="MeshInstance" type="MeshInstance" parent="Meshes/Floor"]
-mesh = SubResource( 1 )
-material/0 = ExtResource( 4 )
-
-[node name="CollisionShape" type="CollisionShape" parent="Meshes/Floor"]
-transform = Transform( 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0 )
-shape = SubResource( 8 )
+[node name="Floor" parent="Meshes" instance=ExtResource( 4 )]
 
 [node name="Cubes" type="Spatial" parent="Meshes"]
 __meta__ = {
@@ -66,18 +56,19 @@ __meta__ = {
 }
 
 [node name="Cube_01" parent="Meshes/Cubes" instance=ExtResource( 3 )]
+transform = Transform( 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.774826, 0 )
 
 [node name="Cube_02" parent="Meshes/Cubes" instance=ExtResource( 3 )]
-transform = Transform( 0.889727, -0.395334, 0.228246, 0.427082, 0.89745, -0.110382, -0.161202, 0.195689, 0.967326, 0, 1.97031, 0 )
+transform = Transform( 0.905028, 0.330159, -0.268179, -0.425353, 0.702483, -0.570607, 0, 0.630486, 0.7762, 0, 2.02732, 0 )
 
 [node name="Cube_03" parent="Meshes/Cubes" instance=ExtResource( 3 )]
-transform = Transform( 0.950907, 0.293163, 0.0991586, -0.288444, 0.955658, -0.0593079, -0.112149, 0.0277943, 0.993302, 0, 3.266, 0 )
+transform = Transform( 0.998312, 0.045087, -0.0366229, -0.0328196, 0.958025, 0.284801, 0.0479265, -0.283118, 0.957887, 0, 3.38863, 0 )
 
 [node name="Cube_04" parent="Meshes/Cubes" instance=ExtResource( 3 )]
-transform = Transform( 0.990434, -0.0777466, 0.114, 0.0803947, 0.996585, -0.0188095, -0.112149, 0.0277943, 0.993302, 0, 4.56133, 0 )
+transform = Transform( 0.675417, -0.697324, -0.239898, 0.674374, 0.71569, -0.181678, 0.298381, -0.0390725, 0.953647, 0, 4.90443, 0 )
 
 [node name="Cube_05" parent="Meshes/Cubes" instance=ExtResource( 3 )]
-transform = Transform( 0.990434, -0.0777466, 0.114, 0.0803947, 0.996585, -0.0188095, -0.112149, 0.0277943, 0.993302, 0, 5.74792, 0 )
+transform = Transform( 0.889858, 0.372698, -0.263153, -0.34514, 0.92713, 0.145975, 0.298381, -0.0390725, 0.953647, 0, 6.10517, 0 )
 
 [node name="Cube_06" parent="Meshes/Cubes" instance=ExtResource( 3 )]
-transform = Transform( 0.990434, -0.0777466, 0.114, 0.0803947, 0.996585, -0.0188095, -0.112149, 0.0277943, 0.993302, 0, 6.78594, 0 )
+transform = Transform( 0.954211, 0.034414, -0.297148, -0.0545573, 0.996721, -0.0597615, 0.294117, 0.0732367, 0.952959, 0, 7.01401, 0 )

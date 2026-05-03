@@ -2,10 +2,10 @@ extends Spatial
 
 export(int) var nodes_per_frame := 5
 
-func _ready() -> void:
-	pause_mode = Node.PAUSE_MODE_PROCESS # Allows running while tree is paused[cite: 1, 2]
-	visible = false
-	call_deferred("_stagger_mesh_visibility")
+#func _ready() -> void:
+#	pause_mode = Node.PAUSE_MODE_PROCESS # Allows running while tree is paused
+#	visible = false
+#	call_deferred("_stagger_mesh_visibility")
 
 func _stagger_mesh_visibility() -> void:
 	var meshes:Array = []
@@ -30,7 +30,7 @@ func _stagger_mesh_visibility() -> void:
 			if i >= meshes.size(): break
 			meshes[i].visible = true
 			i += 1
-		yield(get_tree(), "idle_frame") # Essential for the Vita bus[cite: 1]
+		yield(get_tree(), "idle_frame") # Essential for the Vita bus
 
 	# Step 2: Stagger Collisions
 #	var k := 0
@@ -41,6 +41,7 @@ func _stagger_mesh_visibility() -> void:
 #			k += 1
 #		yield(get_tree(), "idle_frame")
 
+	SceneManager.fully_visible()
 	print("Fully activated: ", meshes.size(), " meshes.")
 
 func _collect_instances(node: Node, mesh_out: Array, shape_out: Array) -> void:

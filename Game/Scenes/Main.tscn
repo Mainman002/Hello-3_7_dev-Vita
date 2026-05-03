@@ -1,6 +1,14 @@
-[gd_scene load_steps=5 format=2]
+[gd_scene load_steps=13 format=2]
 
 [ext_resource path="res://Game/Scenes/Scripts/Main.gd" type="Script" id=1]
+[ext_resource path="res://Engine/Scripts/Loaders/Background_Loader.gd" type="Script" id=2]
+[ext_resource path="res://Engine/Scripts/Labels/Transition_Time_Label.gd" type="Script" id=3]
+[ext_resource path="res://Engine/Scripts/Loaders/Shader_Warmup.gd" type="Script" id=4]
+[ext_resource path="res://Assets/Shaders/Cube.material" type="Material" id=5]
+[ext_resource path="res://Assets/Shaders/Simplified_Material.material" type="Material" id=6]
+[ext_resource path="res://Engine/Scripts/Modules/2D/2D_Spin_Parent.gd" type="Script" id=7]
+[ext_resource path="res://Assets/Images/Icons/Hourglass.png" type="Texture" id=8]
+[ext_resource path="res://Engine/Scripts/Modules/2D/Menu_Load_Visibility.gd" type="Script" id=9]
 
 [sub_resource type="Animation" id=1]
 resource_name = "Fade_In"
@@ -58,6 +66,20 @@ __meta__ = {
 "_edit_lock_": true
 }
 
+[node name="Modules" type="Node" parent="."]
+pause_mode = 2
+
+[node name="Background_Loader" type="Node" parent="Modules"]
+script = ExtResource( 2 )
+
+[node name="Shader_Warmup" type="Node" parent="Modules"]
+script = ExtResource( 4 )
+materials_to_warm = [ ExtResource( 5 ), ExtResource( 6 ) ]
+
+[node name="Menu_Load_Visibility" type="Node" parent="Modules"]
+pause_mode = 2
+script = ExtResource( 9 )
+
 [node name="Scenes" type="Control" parent="."]
 pause_mode = 1
 anchor_right = 1.0
@@ -85,3 +107,77 @@ color = Color( 0, 0, 0, 1 )
 anims/Fade_In = SubResource( 1 )
 anims/Fade_Out = SubResource( 2 )
 anims/RESET = SubResource( 3 )
+
+[node name="Footer_HB" type="HBoxContainer" parent="Overlay"]
+visible = false
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+margin_top = -67.0
+mouse_filter = 2
+alignment = 1
+
+[node name="MC" type="MarginContainer" parent="Overlay/Footer_HB"]
+margin_left = 463.0
+margin_right = 497.0
+margin_bottom = 67.0
+mouse_filter = 2
+custom_constants/margin_right = 8
+custom_constants/margin_top = 8
+custom_constants/margin_left = 8
+custom_constants/margin_bottom = 16
+
+[node name="PC" type="PanelContainer" parent="Overlay/Footer_HB/MC"]
+margin_left = 8.0
+margin_top = 8.0
+margin_right = 26.0
+margin_bottom = 51.0
+mouse_filter = 2
+
+[node name="MC" type="MarginContainer" parent="Overlay/Footer_HB/MC/PC"]
+margin_left = 1.0
+margin_top = 1.0
+margin_right = 17.0
+margin_bottom = 42.0
+mouse_filter = 2
+custom_constants/margin_right = 8
+custom_constants/margin_top = 8
+custom_constants/margin_left = 8
+custom_constants/margin_bottom = 8
+
+[node name="VB" type="VBoxContainer" parent="Overlay/Footer_HB/MC/PC/MC"]
+margin_left = 8.0
+margin_top = 8.0
+margin_right = 8.0
+margin_bottom = 33.0
+mouse_filter = 2
+
+[node name="Transition_Time_Label" type="Label" parent="Overlay/Footer_HB/MC/PC/MC/VB"]
+margin_bottom = 25.0
+size_flags_horizontal = 3
+size_flags_vertical = 3
+align = 1
+valign = 1
+script = ExtResource( 3 )
+
+[node name="Loading_TR" type="TextureRect" parent="Overlay"]
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+margin_left = -84.0
+margin_top = -81.0
+margin_right = -20.0
+margin_bottom = -17.0
+rect_min_size = Vector2( 64, 64 )
+rect_pivot_offset = Vector2( 32, 32 )
+mouse_filter = 2
+texture = ExtResource( 8 )
+expand = true
+stretch_mode = 6
+
+[node name="2D_Spin_Parent" type="Node" parent="Overlay/Loading_TR"]
+pause_mode = 2
+script = ExtResource( 7 )
+
+[connection signal="transition_time" from="." to="Overlay/Footer_HB/MC/PC/MC/VB/Transition_Time_Label" method="_set_test"]
